@@ -1,0 +1,76 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>My account</title>
+<style>
+:root{--bg:#060a12;--card:#0f1826;--line:#243448;--ink:#f3f1ea;--mut:#a9b3bd;--g:#19d38a;--a:#f0b64a;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+.w{max-width:900px;margin:0 auto;padding:20px}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+h1{font-size:1.4rem;margin:0}h2{font-size:1.1rem;margin:0 0 10px}a{color:var(--g)}.mut{color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}@media(max-width:700px){.tiles{grid-template-columns:1fr 1fr}}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}.tile span{display:block;color:var(--mut);font-size:.85rem}.tile b{font-size:1.3rem}
+button{font:600 .95rem system-ui;border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:10px 20px;cursor:pointer}button:disabled{opacity:.5;cursor:default}
+.pri{background:linear-gradient(135deg,#34eca6,#13b985);color:#03140d;border:0}.dng:hover{border-color:#ff6b6b}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:#0b121c;border:1px solid var(--line);border-radius:10px;padding:10px;margin:6px 0}
+label{display:block;font-size:.85rem;color:var(--mut)}.fs{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}@media(max-width:600px){.fs{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse;font-size:.93rem}th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line)}th{color:var(--mut);font-weight:500}.sc{overflow-x:auto}
+.banner{border-radius:14px;padding:14px 18px;margin-bottom:16px;background:#2a2410;border:1px solid #5b4a14;color:#ffd98a}.banner.ok{background:#0e2a22;border-color:#0f5b44;color:#9bf0cf}.banner.bad{background:#2a1212;border-color:#5b1f1f;color:#ffb3b3}
+.tag{padding:2px 10px;border-radius:99px;font-size:.8rem;background:#243448}.tag.approved,.tag.confirmed{background:#0f5b44;color:#9bf0cf}.tag.pending,.tag.awaiting_confirmation,.tag.awaiting_payment{background:#5b4a14;color:#ffd98a}.tag.rejected,.tag.expired{background:#5b1f1f;color:#ffb3b3}
+.addr{word-break:break-all;background:#0b121c;border:1px dashed var(--line);border-radius:10px;padding:10px;font-family:ui-monospace,monospace;font-size:.9rem}
+#msg{min-height:1.4em}.up{color:var(--g)}.ck{display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-size:.9rem}.ck input{width:auto;margin-top:4px}
+</style></head><body><div class="w" id="app"></div>
+<script>
+const $=s=>document.querySelector(s),app=$('#app'),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'$'+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+let D,msg='',bad=false,inv=null,busy=false;
+async function api(u,o){const r=await fetch(u,Object.assign({credentials:'same-origin',headers:{'Content-Type':'application/json'}},o));const j=await r.json();if(r.status===401){location.href='/';throw 0}if(!r.ok)throw new Error(j.error||'Error');return j}
+async function load(){D=await api('/api/client/me');if(!inv)inv=D.invoices.find(i=>i.status==='awaiting_payment'||i.status==='awaiting_confirmation')||null;else inv=D.invoices.find(i=>i.id===inv.id)||null;render()}
+function kycCard(){const k=D.client.kyc;let h='<div class="card"><h2>Identity verification <span class="tag '+k.status+'">'+esc(k.status==='none'?'not started':k.status)+'</span></h2>';
+ if(k.status==='approved')return h+'<p class="mut">You are verified. You can request withdrawals.</p></div>';
+ if(k.status==='pending')return h+'<p class="mut">Your documents are being reviewed. We will email you when it is done.</p></div>';
+ if(k.status==='rejected')h+='<div class="banner bad">Not approved: '+esc(k.note)+'. Please upload new documents.</div>';
+ const has=x=>k.files.includes(x)?'<span class="up">uploaded</span>':'<span class="mut">required</span>',has2=x=>k.files.includes(x)?'<span class="up">uploaded</span>':'<span class="mut">optional</span>';
+ return h+'<p class="mut">Required before your first withdrawal. Photos are encrypted and only used for verification.</p><div class="fs"><label>Full legal name<input id="kn" maxlength="120" autocomplete="name"></label><label>Date of birth<input id="kb" type="date"></label><label>Country<input id="kc" maxlength="60"></label><label>Document type<select id="kd"><option>Passport</option><option>National ID</option><option>Driver licence</option></select></label></div>'+
+ '<label>ID, front '+has('id_front')+'<input type="file" accept="image/jpeg,image/png" data-up="id_front"></label><label>ID, back '+has2('id_back')+'<input type="file" accept="image/jpeg,image/png" data-up="id_back"></label><label>Selfie holding your ID '+has('selfie')+'<input type="file" accept="image/jpeg,image/png" data-up="selfie"></label>'+
+ '<label class="ck"><input type="checkbox" id="kk"><span>I consent to my ID documents and personal details being processed for identity verification.</span></label><p><button class="pri" data-a="kyc">Submit for review</button></p></div>'}
+function payCard(){const c=D.client;if(c.status==='active'||c.status==='refunded')return c.paidUntil?'<div class="card"><h2>Subscription</h2><p class="mut">Paid until '+new Date(c.paidUntil).toDateString()+'. '+(D.coins.length?'<button data-a="newpay">Renew with crypto</button>':'')+'</p>'+invBox()+'</div>':'';
+ let h='<div class="card"><h2>Pay for your '+esc(c.plan.label)+' plan ('+money(c.plan.price)+' / month)</h2>';
+ if(D.billing)h+='<p><button class="pri" data-a="pay">Pay by card</button></p>';
+ if(D.coins.length)h+='<p class="mut">Or pay with crypto:</p><select id="coin">'+D.coins.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+' on '+esc(x.network)+'</option>').join('')+'</select><button '+(D.coins.length?'':'disabled')+' data-a="inv">Get payment details</button>';
+ else if(!D.billing)h+='<p class="mut">Payments are not set up yet. Please contact support.</p>';
+ return h+invBox()+'</div>'}
+function invBox(){if(!inv)return '';const i=inv,wait=i.status==='awaiting_confirmation';
+ return '<div style="margin-top:14px;border-top:1px solid var(--line);padding-top:14px"><b>Invoice '+esc(i.ref)+'</b> <span class="tag '+i.status+'">'+esc(i.status.replace('_',' '))+'</span><p>Send exactly <b>'+esc(i.amount)+' '+esc(i.coin)+'</b> on the <b>'+esc(i.network)+'</b> network to:</p><div class="addr">'+esc(i.address)+'</div><p class="mut">Send only on this network. A payment on the wrong network can be lost. Invoice valid until '+new Date(i.expires).toLocaleString()+'.</p>'+
+ (wait?'<p class="up">Transaction ID received. We are verifying your payment.</p>':'<label>Transaction ID (hash) after you send<input id="tx" maxlength="140"></label><button class="pri" data-a="txid">I have paid, submit</button>')+'</div>'}
+function render(){const c=D.client,st=c.status,pend=D.refunds.some(r=>r.status==='pending'),k=c.kyc.status;
+ const ban=st==='pending'?'<div class="banner">Complete your payment to activate your account.</div>':st==='past_due'?'<div class="banner bad">Your plan payment is due. Pay below to keep your account active.</div>':st==='cancelled'?'<div class="banner bad">Your subscription is cancelled.</div>':st==='refunded'?'<div class="banner bad">This account has been refunded.</div>':new URLSearchParams(location.search).has('paid')?'<div class="banner ok">Payment received. Welcome aboard.</div>':'';
+ const needPay=st==='pending'||st==='past_due'||st==='cancelled';
+ app.innerHTML='<header><h1>'+esc(D.brand)+'</h1><div><span class="mut">'+esc(c.email)+'</span> &nbsp; <button data-a="out">Log out</button></div></header>'+ban+
+ '<div class="tiles"><div class="tile"><span>Plan</span><b>'+esc(c.plan.label)+'</b></div><div class="tile"><span>Status</span><b>'+esc(st.replace('_',' '))+'</b></div><div class="tile"><span>Account balance</span><b>'+money(c.balance)+'</b></div><div class="tile"><span>Available to withdraw</span><b class="up">'+money(D.available)+'</b></div></div>'+
+ (needPay?payCard():'')+kycCard()+(needPay?'':payCard())+
+ '<div class="card"><h2>Weekly payouts</h2><p class="mut">You receive '+D.split+'% of weekly profit.</p>'+(c.payouts.length?'<div class="sc"><table><thead><tr><th>Week ending</th><th>Profit</th><th>Your share</th><th>Status</th></tr></thead><tbody>'+c.payouts.map(p=>'<tr><td>'+esc(p.week)+'</td><td>'+money(p.profit)+'</td><td>'+money(p.share)+'</td><td>'+esc(p.status)+'</td></tr>').join('')+'</tbody></table></div>':'<p class="mut">No weekly results yet.</p>')+
+ '<h2 style="margin-top:16px">Payout wallet</h2>'+(c.wallet?'<p class="mut">'+esc(c.wallet.coin)+' on '+esc(c.wallet.network)+':</p><div class="addr">'+esc(c.wallet.address)+'</div>':'<p class="mut">Add the wallet where you want to receive withdrawals.</p>')+
+ '<div class="fs"><label>Coin<select id="wc">'+D.allCoins.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+' on '+esc(x.network)+'</option>').join('')+'</select></label><label>Wallet address<input id="wa" maxlength="100" placeholder="Paste address"></label></div><button data-a="wallet">Save wallet</button>'+
+ '<p><button class="pri" data-a="wd" '+(D.available>0&&st==='active'&&k==='approved'&&c.wallet?'':'disabled')+'>Request withdrawal</button> '+(k!=='approved'&&D.available>0?'<span class="mut">Verify your identity to withdraw.</span>':'')+'</p>'+
+ (D.withdrawals.length?'<p class="mut">Recent requests: '+D.withdrawals.slice(0,3).map(w=>money(w.amount)+' ('+esc(w.status)+(w.txid?', tx '+esc(w.txid.slice(0,10))+'...':'')+')').join(', ')+'</p>':'')+'</div>'+
+ '<div class="card"><h2>Your trader</h2><select id="tr"><option value="">Not chosen yet</option>'+D.traders.map(t=>'<option'+(t===c.trader?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select><button data-a="trader">Save trader</button></div>'+
+ '<div class="card"><h2>Refund</h2>'+(pend?'<p class="mut">Your refund request is in review.</p>':st==='refunded'?'<p class="mut">Refunded.</p>':'<p class="mut">Not happy with how your account is managed? Tell us why and request a refund.</p><textarea id="rs" rows="3" maxlength="1000" placeholder="Reason (optional)"></textarea><button class="dng" data-a="refund">Request refund</button>')+'</div>'+
+ (D.billing&&c.stripe?'<div class="card"><h2>Card billing</h2><button data-a="bill">Manage billing</button></div>':'')+
+ '<p id="msg" aria-live="polite" style="color:'+(bad?'#ff9a9a':'var(--g)')+'">'+esc(msg)+'</p>'}
+const post=(u,b)=>api(u,{method:'POST',body:JSON.stringify(b||{})});
+function shrink(file){return new Promise((ok,no)=>{const r=new FileReader();r.onerror=()=>no(new Error('Could not read the file'));r.onload=()=>{const im=new Image();im.onerror=()=>no(new Error('Not a valid image'));im.onload=()=>{const s=Math.min(1,1600/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);ok(cv.toDataURL('image/jpeg',.85))};im.src=r.result};r.readAsDataURL(file)})}
+app.addEventListener('change',async e=>{const k=e.target.dataset.up;if(!k||!e.target.files[0])return;msg='Uploading...';bad=false;render0();try{const data=await shrink(e.target.files[0]);await post('/api/client/kyc/upload',{kind:k,data});msg='Photo uploaded.';await keep()}catch(x){msg=x.message;bad=true;render0()}});
+function render0(){const m=$('#msg');if(m){m.textContent=msg;m.style.color=bad?'#ff9a9a':'var(--g)'}}
+async function keep(){const f=['kn','kb','kc','kd'].map(i=>($('#'+i)||{}).value);D=await api('/api/client/me');render();['kn','kb','kc','kd'].forEach((i,n)=>{if($('#'+i)&&f[n])$('#'+i).value=f[n]})}
+app.addEventListener('click',async e=>{const a=e.target.dataset.a;if(!a||busy)return;msg='';bad=false;busy=true;
+ try{if(a==='out'){await post('/api/client/logout');location.href='/';return}
+ if(a==='pay'||a==='bill'){const j=await post(a==='pay'?'/api/client/checkout':'/api/client/billing');location.href=j.url;return}
+ if(a==='inv'){const j=await post('/api/client/crypto/invoice',{coinId:$('#coin').value});inv=j.invoice;msg='Invoice created.'}
+ if(a==='newpay'){inv=null;msg='';const c=D.coins[0];if(c){const j=await post('/api/client/crypto/invoice',{coinId:c.id});inv=j.invoice}}
+ if(a==='txid'){await post('/api/client/crypto/txid',{invoiceId:inv.id,txid:$('#tx').value});msg='Thank you. We will verify your payment shortly.'}
+ if(a==='kyc'){await post('/api/client/kyc/submit',{fullName:$('#kn').value,dob:$('#kb').value,country:$('#kc').value,docType:$('#kd').value,consent:$('#kk').checked});msg='Submitted. We will review your documents.'}
+ if(a==='wallet'){await post('/api/client/wallet',{coinId:$('#wc').value,address:$('#wa').value});msg='Wallet saved.'}
+ if(a==='trader'){await post('/api/client/trader',{name:$('#tr').value});msg='Trader saved.'}
+ if(a==='wd'){if(!confirm('Withdraw '+money(D.available)+' to your saved wallet?')){busy=false;return}await post('/api/client/withdraw');msg='Withdrawal requested.'}
+ if(a==='refund'){if(!confirm('Request a refund?')){busy=false;return}await post('/api/client/refund',{reason:$('#rs').value});msg='Refund request sent. We will email you.'}
+ await load()}catch(x){if(x){msg=x.message;bad=true;render()}}busy=false});
+load();
+</script></body></html>

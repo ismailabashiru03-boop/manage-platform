@@ -1,0 +1,136 @@
+{
+  "brand": "Keystone Desk",
+  "headline": "Trade-ready capital, managed by professionals.",
+  "lead": "Subscribe to a plan, and a vetted professional trader is assigned to manage your account. No evaluations, no screens to watch. Withdrawals every week.",
+  "split": {
+    "client": 80
+  },
+  "plans": [
+    {
+      "label": "$5K",
+      "size": 5000,
+      "price": 99,
+      "popular": false
+    },
+    {
+      "label": "$15K",
+      "size": 15000,
+      "price": 199,
+      "popular": false
+    },
+    {
+      "label": "$25K",
+      "size": 25000,
+      "price": 250,
+      "popular": true
+    },
+    {
+      "label": "$50K",
+      "size": 50000,
+      "price": 500,
+      "popular": false
+    }
+  ],
+  "traders": [
+    {
+      "name": "Alex Morgan",
+      "initials": "AM",
+      "markets": "Forex majors",
+      "style": "Day trading",
+      "years": 9,
+      "risk": "Conservative",
+      "weeks": []
+    },
+    {
+      "name": "Priya Nair",
+      "initials": "PN",
+      "markets": "Indices and gold",
+      "style": "Swing trading",
+      "years": 7,
+      "risk": "Balanced",
+      "weeks": []
+    },
+    {
+      "name": "Daniel Okafor",
+      "initials": "DO",
+      "markets": "Forex and crypto",
+      "style": "Momentum",
+      "years": 6,
+      "risk": "Growth",
+      "weeks": []
+    },
+    {
+      "name": "Sofia Lindqvist",
+      "initials": "SL",
+      "markets": "Commodities",
+      "style": "Trend following",
+      "years": 11,
+      "risk": "Conservative",
+      "weeks": []
+    }
+  ],
+  "risk": [
+    {
+      "name": "Conservative",
+      "daily": 2,
+      "total": 5,
+      "trade": 0.25,
+      "meter": 1,
+      "desc": "Smaller positions and tighter limits. Protecting the account comes first."
+    },
+    {
+      "name": "Balanced",
+      "daily": 3,
+      "total": 8,
+      "trade": 0.5,
+      "meter": 2,
+      "desc": "A middle path between steady protection and room to grow."
+    },
+    {
+      "name": "Growth",
+      "daily": 4,
+      "total": 10,
+      "trade": 1,
+      "meter": 3,
+      "desc": "Larger positions and wider limits. More upside and larger swings."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Is this an account rental or an evaluation?",
+      "a": "Neither. You subscribe to a managed plan and a professional trader operates the account for you. There is no challenge to pass."
+    },
+    {
+      "q": "Do I trade the account myself?",
+      "a": "No. A professional trader trades on your behalf within defined risk limits. You choose the trader from our roster and can follow everything live."
+    },
+    {
+      "q": "Can I get a refund?",
+      "a": "Yes. If you don’t like how your account is being managed, you can request a refund from your dashboard. See the client agreement for eligibility and timing."
+    },
+    {
+      "q": "Can I switch to a different trader?",
+      "a": "Yes. Pick another trader from the roster whenever you want, from your dashboard."
+    },
+    {
+      "q": "How do weekly withdrawals work?",
+      "a": "Profit is settled each week. You request a withdrawal from your dashboard and it is paid to your chosen method."
+    },
+    {
+      "q": "Can I change or cancel my plan?",
+      "a": "Yes. Upgrade, downgrade or cancel from your dashboard before your next billing date."
+    },
+    {
+      "q": "What risk rules apply to my account?",
+      "a": "Each plan has a maximum daily loss and overall drawdown limit set by Keystone Desk. If a limit is reached, trading is paused and your trader reviews the account."
+    },
+    {
+      "q": "Why do I need to verify my identity?",
+      "a": "Identity verification (KYC) is required before your first withdrawal. You upload an ID document and a selfie once, and our team reviews it."
+    },
+    {
+      "q": "Can I pay with crypto?",
+      "a": "Yes. You can pay your monthly plan with supported cryptocurrencies such as USDT. After you send the payment, submit the transaction ID and our team confirms it."
+    }
+  ]
+}

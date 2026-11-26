@@ -1,0 +1,55 @@
+{
+  "invoiceHours": 24,
+  "coins": [
+    {
+      "id": "usdt-trc20",
+      "name": "USDT",
+      "network": "TRON (TRC20)",
+      "address": "",
+      "rate": 1,
+      "decimals": 2,
+      "explorer": "https://tronscan.org/#/transaction/",
+      "enabled": false
+    },
+    {
+      "id": "usdt-erc20",
+      "name": "USDT",
+      "network": "Ethereum (ERC20)",
+      "address": "",
+      "rate": 1,
+      "decimals": 2,
+      "explorer": "https://etherscan.io/tx/",
+      "enabled": false
+    },
+    {
+      "id": "usdt-bep20",
+      "name": "USDT",
+      "network": "BNB Smart Chain (BEP20)",
+      "address": "",
+      "rate": 1,
+      "decimals": 2,
+      "explorer": "https://bscscan.com/tx/",
+      "enabled": false
+    },
+    {
+      "id": "btc",
+      "name": "BTC",
+      "network": "Bitcoin",
+      "address": "",
+      "rate": 0,
+      "decimals": 8,
+      "explorer": "https://mempool.space/tx/",
+      "enabled": false
+    },
+    {
+      "id": "eth",
+      "name": "ETH",
+      "network": "Ethereum",
+      "address": "",
+      "rate": 0,
+      "decimals": 6,
+      "explorer": "https://etherscan.io/tx/",
+      "enabled": false
+    }
+  ]
+}
